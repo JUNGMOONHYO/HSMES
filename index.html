@@ -138,6 +138,33 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+  <!-- 실행 시 PIN 로그인 -->
+  <div id="modalLaunchLogin"
+    class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/95 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl border border-slate-700 bg-white shadow-2xl overflow-hidden">
+      <div class="px-6 py-5 bg-slate-900 text-white text-center">
+        <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-blue-600/20 text-blue-300">
+          <i data-lucide="lock-keyhole" class="h-6 w-6"></i>
+        </div>
+        <h2 class="text-lg font-extrabold">생산현황 통합 관리 시스템</h2>
+        <p class="mt-1 text-xs text-slate-400">시작하려면 PIN 번호를 입력하세요</p>
+      </div>
+      <div class="p-6">
+        <label for="launchPinInput" class="mb-2 block text-xs font-bold text-slate-700">PIN 번호</label>
+        <input type="password" id="launchPinInput" maxlength="8" inputmode="numeric"
+          autocomplete="current-password" placeholder="PIN 입력"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();submitLaunchLogin();}"
+          class="w-full rounded-xl border border-slate-300 px-3 py-3 text-center text-xl font-extrabold tracking-widest outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
+        <p id="launchLoginError" class="mt-2 hidden text-center text-xs font-bold text-rose-600">
+          PIN 번호가 일치하지 않습니다.
+        </p>
+        <button type="button" onclick="submitLaunchLogin()"
+          class="mt-4 w-full rounded-xl bg-blue-600 py-3 text-sm font-extrabold text-white shadow-sm hover:bg-blue-700">
+          시스템 시작
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- 상단 네비게이션 헤더 -->
   <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md border-b border-slate-800">
@@ -4684,6 +4711,24 @@
       saveAllState();
       document.getElementById("newAdminPin").value = "";
       showToast("관리자 PIN 번호가 변경되었습니다.");
+    }
+
+    function submitLaunchLogin() {
+      const input = document.getElementById("launchPinInput");
+      const error = document.getElementById("launchLoginError");
+      const pin = input ? input.value.trim() : "";
+      if (pin === state.adminPin) {
+        if (error) error.classList.add("hidden");
+        const modal = document.getElementById("modalLaunchLogin");
+        if (modal) modal.remove();
+        if (input) input.value = "";
+        return;
+      }
+      if (error) error.classList.remove("hidden");
+      if (input) {
+        input.value = "";
+        input.focus();
+      }
     }
 
     function checkAdminPermission() {
@@ -11344,6 +11389,8 @@
     // ==================== 초기 실행 ====================
     window.addEventListener("DOMContentLoaded", () => {
       loadState();
+      const launchPinInput = document.getElementById("launchPinInput");
+      if (launchPinInput) launchPinInput.focus();
       const inspDateEl = document.getElementById("inspDate");
       if (inspDateEl && !inspDateEl.value) inspDateEl.value = getYesterdayDateStr();
       initMachiningPeriodDefaults();
